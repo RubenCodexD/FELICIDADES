@@ -14,7 +14,11 @@
     {c:'#d7263d', l:'#ffe08a', n:'Valentía',  f:'Lo que hoy te da miedo, mañana será la historia de lo valiente que fuiste 🔥'},
     {c:'#1f9d63', l:'#ffffff', n:'Paciencia', f:'Está bien ir despacio. Lo más bonito toma su tiempo 🕯️'},
     {c:'#2f6fe0', l:'#ffd1ec', n:'Sueños',    f:'Nunca dejes de soñar en grande: lo que viene puede sorprenderte 🎇'},
-    {c:'#8e44c9', l:'#7fe7ff', n:'Esperanza', f:'No te rindas: lo difícil de hoy será tu orgullo mañana 🎄'}
+    {c:'#8e44c9', l:'#7fe7ff', n:'Esperanza', f:'No te rindas: lo difícil de hoy será tu orgullo mañana 🎄'},
+    {c:'#ff8a1f', l:'#fff3c4', n:'Alegría',   f:'Te deseo risas de esas que no se pueden aguantar 😄'},
+    {c:'#e0468c', l:'#ffffff', n:'Cariño',    f:'Aunque no siempre lo veas, hay quien te quiere y piensa en ti 💗'},
+    {c:'#0f9bb5', l:'#ffe08a', n:'Calma',     f:'Respira: ya cargaste mucho, ahora también mereces descansar 🌠'},
+    {c:'#c9a227', l:'#d7263d', n:'Orgullo',   f:'Mira todo lo que lograste este año. Estoy orgulloso de ti 🏆'}
   ];
   const mensajeFinal = {
     titulo:'Mi deseo de Navidad',
@@ -36,6 +40,73 @@
     $('btnSecreto').style.display = completo ? 'block' : 'none';
     $('estrella').classList.toggle('lista', completo);
   }
+
+  /* ---- Árbol: ramas y agujas dibujadas una sola vez en un lienzo ---- */
+  (() => {
+    const cv = $('follaje'), t = cv.getContext('2d'), esc = Math.min(3, (devicePixelRatio || 1) * 1.4);
+    cv.width = 300 * esc; cv.height = 370 * esc; t.scale(esc, esc); t.lineCap = 'round';
+    let semilla = 7; // azar fijo: el árbol sale igual cada vez
+    const azar = (a = 0, b = 1) => a + (semilla = (semilla * 16807) % 2147483647) / 2147483647 * (b - a);
+    const linea = (x0, y0, x1, y1, col, gr) => {
+      t.strokeStyle = col; t.lineWidth = gr; t.beginPath(); t.moveTo(x0, y0); t.lineTo(x1, y1); t.stroke();
+    };
+
+    // tronco con corteza
+    const madera = t.createLinearGradient(134, 0, 168, 0);
+    madera.addColorStop(0, '#3b2112'); madera.addColorStop(.45, '#8a5530'); madera.addColorStop(1, '#2c180c');
+    t.fillStyle = madera; t.fillRect(137, 280, 26, 60);
+    for (let k = 0; k < 40; k++){ const x = azar(139,161), y = azar(300,336); linea(x, y, x + azar(-1,1), y + azar(4,11), '#2a160a', 1); }
+
+    function rama(x0, y0, x1, y1, luz){
+      const mx = (x0 + x1) / 2, my = (y0 + y1) / 2 - 7; // curva: sube y cae en la punta
+      const largo = Math.hypot(x1 - x0, y1 - y0), pasos = Math.max(5, largo / 3.2 | 0);
+      let ax = x0, ay = y0;
+      for (let k = 1; k <= pasos; k++){
+        const s = k / pasos, u = 1 - s;
+        const x = u*u*x0 + 2*u*s*mx + s*s*x1, y = u*u*y0 + 2*u*s*my + s*s*y1;
+        linea(ax, ay, x, y, '#3d2a16', 2.2 * (1 - s) + .6);
+        const ang = Math.atan2(y - ay, x - ax), aguja = 12 * (1 - s * .45);
+        for (let n = 0; n < 7; n++){
+          const a = ang + (n % 2 ? 1 : -1) * azar(.45, 1.35), l = aguja * azar(.6, 1.15);
+          const brillo = luz + s * 9 + (Math.sin(a) < 0 ? 7 : -5) + azar(-6, 8);
+          linea(x, y, x + Math.cos(a) * l, y + Math.sin(a) * l + 2, `hsl(${azar(132,158)} ${azar(48,70)}% ${brillo}%)`, azar(.8, 1.5));
+        }
+        ax = x; ay = y;
+      }
+      if (azar() < .42) // escarcha en la punta
+        for (let k = 0; k < 9; k++){
+          const x = x1 + azar(-9,5) * Math.sign(x1 - x0), y = y1 + azar(-6,1);
+          linea(x, y, x + azar(-2,2), y + azar(-1,1), 'rgba(235,247,255,.85)', azar(1,2.4));
+        }
+    }
+
+    // de abajo hacia arriba, para que cada piso tape al anterior
+    const pisos = 17;
+    for (let i = 0; i < pisos; i++){
+      const s = i / (pisos - 1), y = 308 - s * 250, w = 112 * Math.pow(1 - s, .85) + 13;
+      // sombra interior para que no se vea hueco
+      t.fillStyle = `hsl(152 55% ${9 + s * 5}%)`;
+      t.beginPath(); t.moveTo(150, y - 34); t.lineTo(150 + w * .72, y + 4); t.lineTo(150 - w * .72, y + 4); t.fill();
+      const cant = Math.max(5, w / 9 | 0);
+      for (let k = 0; k <= cant; k++){
+        const p = k / cant * 2 - 1;
+        rama(150 + p * 7, y - 24 + Math.abs(p) * 6, 150 + p * w + azar(-6,6), y + azar(-2,13) - (1 - Math.abs(p)) * 4, 16 + s * 7);
+      }
+    }
+    for (let k = 0; k < 9; k++) rama(150, 62, 150 + azar(-17,17), azar(42,66), 27); // copa
+    // piñas
+    [[120,176],[188,142],[86,262],[214,246],[158,296]].forEach(([x, y]) => {
+      for (let f = 0; f < 6; f++) for (let c = -1; c <= 1; c++){
+        t.fillStyle = `hsl(28 55% ${22 + azar(0,22)}%)`;
+        t.beginPath(); t.ellipse(x + c * (3.4 - f * .35), y + f * 2.6, 2.4, 1.7, 0, 0, 6.283); t.fill();
+      }
+    });
+    // maceta
+    const rojo = t.createLinearGradient(112, 0, 188, 0);
+    rojo.addColorStop(0, '#6d0d18'); rojo.addColorStop(.35, '#e52b3d'); rojo.addColorStop(1, '#5a0a14');
+    t.fillStyle = rojo; t.beginPath(); t.moveTo(116, 336); t.lineTo(184, 336); t.lineTo(175, 368); t.lineTo(125, 368); t.fill();
+    t.fillStyle = '#ffd35a'; t.fillRect(112, 331, 76, 8); t.fillRect(123, 350, 54, 4);
+  })();
 
   /* ---- Luces del árbol y del techo ---- */
   const colores = ['#ff4d5e','#ffd84d','#4db8ff','#5dff9b','#ff7ac6'];
@@ -71,7 +142,7 @@
       b.className = 'esfera';
       b.style.cssText = `left:${d.x / 3}%;top:${d.y / 3.7}%;--c:${d.c};animation-delay:${k * -.45}s`;
     } else {
-      b.className = 'regalo';
+      b.className = 'regalo ' + ['lunares','rayas','rombos','confite'][(k + (k > 3)) % 4];
       b.style.cssText = `--c:${d.c};--l:${d.l};animation-delay:${k * -.7}s`;
       b.innerHTML = '<span class="tapa"></span><span class="caja"></span>';
     }
@@ -84,6 +155,29 @@
   regalos.forEach((d, k) => crear('r', d, k, $('regalos')));
   actualizarCuenta();
 
+  /* ---- Adornos animados del árbol ---- */
+  const arbol = $('arbol');
+  function adorno(clase, texto, x, y, retraso){
+    const i = document.createElement('span');
+    i.className = clase; i.textContent = texto;
+    i.setAttribute('aria-hidden', 'true');
+    i.style.cssText = `left:${x / 3}%;top:${y / 3.7}%;animation-delay:${retraso}s`;
+    arbol.appendChild(i);
+  }
+  [[150,62],[134,112],[172,136],[112,164],[196,178],[146,196],[78,228],[222,226],[130,262],[180,252],[62,306],[240,302],[152,296]]
+    .forEach(([x,y], k) => adorno('chispa', '✦', x, y, (k * .37) % 2.4 - 2.4));
+  [[84,156],[218,155],[58,240],[243,238]].forEach(([x,y], k) => adorno('campana', '🔔', x, y, k * -.4));
+  [[166,120],[128,190],[172,282]].forEach(([x,y], k) => adorno('dulce', '🍬', x, y, k * -.9));
+
+  // tocar las ramas sacude el árbol y suelta estrellitas
+  arbol.querySelector('svg').addEventListener('click', e => {
+    arbol.classList.remove('sacudir'); void arbol.offsetWidth; arbol.classList.add('sacudir');
+    explotar(e.clientX, e.clientY, 18);
+  });
+  arbol.addEventListener('animationend', e => { if (e.target === arbol) arbol.classList.remove('sacudir', 'crecer'); });
+  // el árbol crece al cerrar la carta
+  $('btnCerrarCarta').addEventListener('click', () => arbol.classList.add('crecer'));
+
   /* ---- Nieve y confeti (un solo lienzo y un solo ciclo) ---- */
   const lienzo = $('nieve'), ctx = lienzo.getContext('2d');
   let W = 0, H = 0, copos = [], confeti = [], viento = 0, vientoObj = 0, cuadroId = 0, antes = 0;
@@ -94,12 +188,34 @@
   deg.addColorStop(0, '#fff'); deg.addColorStop(.45, 'rgba(255,255,255,.85)'); deg.addColorStop(1, 'rgba(255,255,255,0)');
   g.fillStyle = deg; g.fillRect(0,0,24,24);
 
+  const PASO = 6, TOPE = 52; // ancho de cada montoncito y altura máxima de la nieve
+  let monton = [];
+  function depositar(x){
+    const i = Math.round(x / PASO);
+    for (let k = -3; k <= 3; k++){
+      const j = i + k;
+      if (j >= 0 && j < monton.length && monton[j] < TOPE) monton[j] += (4 - Math.abs(k)) * .42 * (1 - monton[j] / TOPE * .7);
+    }
+  }
+  function altura(x){ return monton[Math.max(0, Math.min(monton.length - 1, Math.round(x / PASO)))] || 0; }
+  function pintarMonton(){
+    for (let i = 1; i < monton.length - 1; i++) // la nieve se asienta y suaviza
+      monton[i] += ((monton[i-1] + monton[i+1]) / 2 - monton[i]) * .04;
+    const g = ctx.createLinearGradient(0, H - TOPE, 0, H);
+    g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#bcd6f5');
+    ctx.globalAlpha = 1; ctx.fillStyle = g;
+    ctx.beginPath(); ctx.moveTo(0, H);
+    monton.forEach((a, i) => ctx.lineTo(i * PASO, H - a));
+    ctx.lineTo(W, H - altura(W)); ctx.lineTo(W, H); ctx.fill();
+  }
+
   function medir(){
     const dpr = Math.min(devicePixelRatio || 1, 1.5);
     const ancho = innerWidth, alto = innerHeight;
     lienzo.width = ancho * dpr; lienzo.height = alto * dpr;
     ctx.setTransform(dpr,0,0,dpr,0,0);
     if (ancho !== W){ // la barra del navegador cambia el alto: no reiniciar la nieve
+      monton = Array.from({length:Math.ceil(ancho / PASO) + 1}, (_, i) => 9 + Math.sin(i * .35) * 3 + Math.sin(i * .11) * 4);
       const cant = calma ? 30 : Math.min(150, Math.round(ancho * alto / 3400));
       copos = Array.from({length:cant}, () => {
         const z = Math.random();
@@ -114,11 +230,12 @@
     const paso = Math.min(3, (ahora - antes) / 16.7 || 1); antes = ahora; // misma velocidad en 60 o 120 Hz
     viento += (vientoObj - viento) * .03 * paso;
     ctx.clearRect(0,0,W,H);
+    pintarMonton();
     for (const p of copos){
       p.f += .018 * paso;
       p.y += p.v * paso;
       p.x += (Math.sin(p.f) * .45 + viento * p.v) * paso;
-      if (p.y > H + 10){ p.y = -10; p.x = Math.random() * W; }
+      if (p.y + p.s * .6 >= H - altura(p.x)){ depositar(p.x); p.y = -10; p.x = Math.random() * W; }
       if (p.x > W + 10) p.x = -10; else if (p.x < -10) p.x = W + 10;
       ctx.globalAlpha = p.a;
       ctx.drawImage(copo, p.x, p.y, p.s, p.s);

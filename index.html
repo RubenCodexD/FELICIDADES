@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#07142b">
+<meta name="theme-color" content="#4a0a18">
 <title>Feliz Navidad, Andrea 🎄</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,6 +14,12 @@
 <div class="luces-techo" id="lucesTecho" aria-hidden="true"></div>
 <div class="luna" aria-hidden="true"></div>
 <div class="trineo" aria-hidden="true">🦌🦌🛷🎅</div>
+
+<div class="bokeh" aria-hidden="true"></div>
+<svg class="pueblo" viewBox="0 0 390 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <g fill="#0d4a33"><path transform="translate(0 120) scale(1.1)" d="M0 -66L14 -40H8L20 -20H12L24 0H-24L-12 -20H-20L-8 -40H-14Z"/><path transform="translate(62 120) scale(0.8)" d="M0 -66L14 -40H8L20 -20H12L24 0H-24L-12 -20H-20L-8 -40H-14Z"/><path transform="translate(118 120) scale(1)" d="M0 -66L14 -40H8L20 -20H12L24 0H-24L-12 -20H-20L-8 -40H-14Z"/><path transform="translate(146 120) scale(0.7)" d="M0 -66L14 -40H8L20 -20H12L24 0H-24L-12 -20H-20L-8 -40H-14Z"/><path transform="translate(248 120) scale(0.75)" d="M0 -66L14 -40H8L20 -20H12L24 0H-24L-12 -20H-20L-8 -40H-14Z"/><path transform="translate(276 120) scale(1.05)" d="M0 -66L14 -40H8L20 -20H12L24 0H-24L-12 -20H-20L-8 -40H-14Z"/><path transform="translate(330 120) scale(0.7)" d="M0 -66L14 -40H8L20 -20H12L24 0H-24L-12 -20H-20L-8 -40H-14Z"/><path transform="translate(388 120) scale(1.15)" d="M0 -66L14 -40H8L20 -20H12L24 0H-24L-12 -20H-20L-8 -40H-14Z"/></g>
+  <g><path fill="#8e1f2f" d="M18 86h44v34h-44z"/><path fill="#f4f8ff" d="M12 88L40.0 66L68 88z"/><path class="ventana" d="M24 94h9v9h-9zM47 94h9v9h-9z"/><path fill="#1d6b4a" d="M74 94h34v26h-34z"/><path fill="#f4f8ff" d="M68 96L91.0 74L114 96z"/><path class="ventana" d="M80 102h9v9h-9zM93 102h9v9h-9z"/><path fill="#b5651d" d="M292 92h36v28h-36z"/><path fill="#f4f8ff" d="M286 94L310.0 72L334 94z"/><path class="ventana" d="M298 100h9v9h-9zM313 100h9v9h-9z"/><path fill="#7a1f4d" d="M338 84h46v36h-46z"/><path fill="#f4f8ff" d="M332 86L361.0 64L390 86z"/><path class="ventana" d="M344 92h9v9h-9zM369 92h9v9h-9z"/></g>
+</svg>
 
 <main id="escena">
   <header class="barra">
@@ -32,27 +38,23 @@
 
   <div class="zona">
     <div class="arbol" id="arbol">
+      <canvas id="follaje" aria-hidden="true"></canvas>
       <svg viewBox="0 0 300 370" aria-hidden="true">
-        <defs>
-          <linearGradient id="verde" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#2fbf74"/><stop offset="1" stop-color="#0b5a3c"/>
-          </linearGradient>
-        </defs>
-        <rect x="130" y="312" width="40" height="46" rx="5" fill="#6b3f26"/>
-        <path fill="url(#verde)" d="M150 172 L268 322 Q235 312 212 328 Q180 312 150 330 Q120 312 88 328 Q65 312 32 322 Z"/>
-        <path fill="url(#verde)" d="M150 104 L244 238 Q216 228 196 244 Q173 228 150 246 Q127 228 104 244 Q84 228 56 238 Z"/>
-        <path fill="url(#verde)" d="M150 40 L220 156 Q198 147 183 160 Q166 146 150 162 Q134 146 117 160 Q102 147 80 156 Z"/>
         <g fill="none" stroke="#ffe08a" stroke-width="1.5" opacity=".55">
           <path d="M108 118 Q150 148 193 114"/><path d="M84 190 Q150 232 218 186"/><path d="M58 272 Q150 326 244 268"/>
         </g>
+        <g class="cinta" fill="none" stroke-linecap="round">
+          <path d="M150 52 C175 75 115 100 150 122 S215 160 150 188 S70 225 150 258 S245 300 170 318"/>
+        </g>
         <g id="lucesArbol"></g>
       </svg>
+      <span class="rayos" aria-hidden="true"></span>
       <button id="estrella" aria-label="Estrella del árbol">★</button>
     </div>
   </div>
 
   <div class="regalos" id="regalos"></div>
-  <p class="pista" id="pista">toca las esferas y los regalos ✨</p>
+  <p class="pista" id="pista">toca las esferas, los regalos y el árbol ✨</p>
 </main>
 
 <canvas id="nieve" aria-hidden="true"></canvas>
